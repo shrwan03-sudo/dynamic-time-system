@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<title>Ancient-Time–Computation</title>
+<style>
+body{
+    background:#0b0f1a;
+    color:#fff;
+    font-family:Arial;
+    text-align:center;
+}
+canvas{
+    background:#000;
+    border:1px solid #444;
+}
+</style>
+</head>
+<body>
+
+<h2>Ancient Time–Computation System  – Full Planetary Visualizer</h2>
+<p>सूर्य + सप्तऋषि + गणितीय दिन (Inner) | सभी ग्रह (Outer Orbits)</p>
+
+<canvas id="cv" width="800" height="800"></canvas>
+<p id="info"></p>
+
+<script>
+const canvas = document.getElementById("cv");
+const ctx = canvas.getContext("2d");
+
+const CX=400, CY=400;
+const BASE=720;
+
+// radii
+const R_BASE = 200;
+const ORBITS = {
+    Moon: 240,
+    Mars: 270,
+    Mercury: 300,
+    Jupiter: 330,
+    Venus: 360,
+    Saturn: 390,
+    Rahu: 420
+};
+
+// totals
+const SUN_DAYS = 1577917828;
+const SAPTA_DAYS = 1582237828;
+const MATH_DAYS = 1603000080;
+
+// rotations
+const ROT = {
+    Sun: 4320000,
+    Moon: 57753336,
+    Mars: 2296832,
+    Mercury: 17937060,
+    Jupiter: 364220,
+    Venus: 7022376,
+    Saturn: 146568,
+    Rahu: 232238
+};
+
+let day = 0;
+
+// base circle
+function draw720(){
+    for(let i=0;i<BASE;i++){
+        let a=2*Math.PI*i/BASE;
+        ctx.strokeStyle="#222";
+        ctx.beginPath();
+        ctx.moveTo(CX+Math.cos(a)*(R_BASE-8), CY+Math.sin(a)*(R_BASE-8));
+        ctx.lineTo(CX+Math.cos(a)*R_BASE, CY+Math.sin(a)*R_BASE);
+        ctx.stroke();
+    }
+}
+
+// orbit circle
+function orbit(r){
+    ctx.strokeStyle="#333";
+    ctx.beginPath();
+    ctx.arc(CX,CY,r,0,2*Math.PI);
+    ctx.stroke();
+}
+
+// pointer
+function hand(pos,r,color,label){
+    let a=2*Math.PI*pos/BASE;
+    let x=CX+Math.cos(a)*r;
+    let y=CY+Math.sin(a)*r;
+    ctx.strokeStyle=color;
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.moveTo(CX,CY);
+    ctx.lineTo(x,y);
+    ctx.stroke();
+    ctx.fillStyle=color;
+    ctx.fillText(label,x+4,y+4);
+}
+
+// planet
+function planet(rot,r,color,label){
+    let angle=(day/MATH_DAYS)*rot*2*Math.PI;
+    let x=CX+Math.cos(angle)*r;
+    let y=CY+Math.sin(angle)*r;
+    ctx.fillStyle=color;
+    ctx.beginPath();
+    ctx.arc(x,y,5,0,2*Math.PI);
+    ctx.fill();
+    ctx.fillText(label,x+7,y+3);
+}
+
+function update(){
+    ctx.clearRect(0,0,800,800);
+
+    draw720();
+
+    // inner hands
+    let sunPos = day%BASE;
+    let saptaPos = (BASE-(day%BASE))%BASE;
+    let mathPos = (day*SUN_DAYS/MATH_DAYS)%BASE;
+
+    hand(sunPos,R_BASE-10,"yellow","Sun");
+    hand(saptaPos,R_BASE-35,"cyan","Sapta");
+    hand(mathPos,R_BASE-60,"white","Math");
+
+    // orbits
+    Object.values(ORBITS).forEach(r=>orbit(r));
+
+    // planets
+    planet(ROT.Moon,ORBITS.Moon,"silver","Moon");
+    planet(ROT.Mars,ORBITS.Mars,"red","Mars");
+    planet(ROT.Mercury,ORBITS.Mercury,"orange","Mercury");
+    planet(ROT.Jupiter,ORBITS.Jupiter,"gold","Jupiter");
+    planet(ROT.Venus,ORBITS.Venus,"pink","Venus");
+    planet(ROT.Saturn,ORBITS.Saturn,"lightblue","Saturn");
+    planet(ROT.Rahu,ORBITS.Rahu,"violet","Rahu");
+
+    document.getElementById("info").innerHTML =
+    `Day Index: ${day}<br>
+     गणितीय दिन: ${MATH_DAYS}`;
+
+    day++;
+}
+
+setInterval(update,60);
+</script>
+
+</body>
+</html>
